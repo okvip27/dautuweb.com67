@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INVEST PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101010;
+ color:white;
+}
+header{
+ background:#1b1b1b;
+ padding:20px;
+ text-align:center;
+ border-bottom:2px solid gold;
+}
+header h1{color:gold;margin:0}
+.container{padding:18px;max-width:850px;margin:auto}
+.card{
+ background:#202020;
+ padding:18px;
+ border-radius:12px;
+ margin:15px 0;
+ border:1px solid #444;
+}
+h2,h3{color:gold}
+button{
+ background:gold;
+ color:black;
+ border:0;
+ padding:12px 18px;
+ border-radius:7px;
+ font-weight:bold;
+ cursor:pointer;
+ margin:5px 0;
+}
+input{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border-radius:6px;
+ border:0;
+}
+.price{font-size:23px;color:#00e676;font-weight:bold}
+nav{
+ display:flex;
+ justify-content:space-around;
+ background:#222;
+ padding:13px 3px;
+ flex-wrap:wrap;
+}
+nav a{color:gold;text-decoration:none;font-size:13px}
+.hidden{display:none}
+footer{text-align:center;color:#888;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>INVEST PRO</h1>
+<p>ĐẦU TƯ MÁY TÍNH CÔNG NGHỆ</p>
+</header>
+
+<nav>
+<a href="#" onclick="show('home')">Trang chủ</a>
+<a href="#" onclick="show('plans')">Gói đầu tư</a>
+<a href="#" onclick="show('wallet')">Ví tiền</a>
+<a href="#" onclick="show('history')">Lịch sử</a>
+<a href="#" onclick="show('admin')">Quản trị</a>
+</nav>
+
+<div class="container">
+
+<section id="home">
+<div class="card">
+<h2>Chào mừng đến INVEST PRO</h2>
+<p>Nền tảng mô phỏng đầu tư thiết bị máy tính.</p>
+<h3>Số dư tài khoản</h3>
+<div class="price" id="balance">0 VNĐ</div>
+</div>
+
+<div class="card">
+<h3>Thông tin đầu tư</h3>
+<p>Quản lý vốn và theo dõi lợi nhuận dự kiến.</p>
+<button onclick="show('plans')">Khám phá gói đầu tư</button>
+</div>
+</section>
+
+<section id="plans" class="hidden">
+<h2>CÁC GÓI ĐẦU TƯ</h2>
+
+<div class="card">
+<h3>Gói BASIC</h3>
+<p>Thiết bị: Máy tính văn phòng</p>
+<p>Vốn mô phỏng: 1.000.000 VNĐ</p>
+<button onclick="invest(1000000)">Chọn gói</button>
+</div>
+
+<div class="card">
+<h3>Gói PRO</h3>
+<p>Thiết bị: Máy tính đồ họa</p>
+<p>Vốn mô phỏng: 5.000.000 VNĐ</p>
+<button onclick="invest(5000000)">Chọn gói</button>
+</div>
+
+<div class="card">
+<h3>Gói PREMIUM</h3>
+<p>Thiết bị: Máy chủ máy tính</p>
+<p>Vốn mô phỏng: 10.000.000 VNĐ</p>
+<button onclick="invest(10000000)">Chọn gói</button>
+</div>
+<p>Lưu ý: Đây là các gói mô phỏng, không phải cam kết sinh lời hay giao dịch tiền thật.</p>
+</section>
+
+<section id="wallet" class="hidden">
+<h2>VÍ TÀI KHOẢN</h2>
+<div class="card">
+<h3>Số dư</h3>
+<div class="price" id="walletBalance">0 VNĐ</div>
+<h3>Nạp tiền mô phỏng</h3>
+<input type="number" id="depositAmount" placeholder="Nhập số tiền">
+<button onclick="deposit()">Nạp tiền mô phỏng</button>
+
+<h3>Rút tiền mô phỏng</h3>
+<input type="number" id="withdrawAmount" placeholder="Nhập số tiền">
+<button onclick="withdraw()">Rút tiền mô phỏng</button>
+</div>
+</section>
+
+<section id="history" class="hidden">
+<h2>LỊCH SỬ GIAO DỊCH</h2>
+<div class="card" id="transactions">
+Chưa có giao dịch.
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<h2>QUẢN TRỊ ADMIN</h2>
+<div class="card">
+<p>Đây là khu vực quản trị demo trên trình duyệt.</p>
+<p>Tổng số dư mô phỏng: <span id="adminBalance">10000000</span> VNĐ</p>
+<button onclick="resetData()">Đặt lại dữ liệu demo</button>
+</div>
+</section>
+
+</div>
+
+<footer>
+INVEST PRO © 2026
+<br>Website mô phỏng đầu tư máy tính
+</footer>
+
+<script>
+let balance=0;
+let transactions=[];
+
+function format(n){
+ return n.toLocaleString('vi-VN')+' VNĐ';
+}
+
+function update(){
+ document.getElementById('balance').innerText=format(balance);
+ document.getElementById('walletBalance').innerText=format(balance);
+ document.getElementById('adminBalance').innerText=balance.toLocaleString('vi-VN');
+ document.getElementById('transactions').innerHTML=
+ transactions.length ? transactions.map(t=>'<p>'+t+'</p>').join('') : 'Chưa có giao dịch.';
+}
+
+function show(id){
+ document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+
+function deposit(){
+ let n=Number(document.getElementById('depositAmount').value);
+ if(n<=0 || !Number.isFinite(n)) return alert('Số tiền không hợp lệ');
+ balance+=n;
+ transactions.unshift('Nạp mô phỏng: '+format(n));
+ update();
+ alert('Nạp tiền mô phỏng thành công!');
+}
+
+function withdraw(){
+ let n=Number(document.getElementById('withdrawAmount').value);
+ if(n<=0 || n>balance || !Number.isFinite(n)) return alert('Số tiền không hợp lệ');
+ balance-=n;
+ transactions.unshift('Rút mô phỏng: '+format(n));
+ update();
+ alert('Rút tiền mô phỏng thành công!');
+}
+
+function invest(n){
+ if(n>balance) return alert('Số dư mô phỏng không đủ!');
+ balance-=n;
+ transactions.unshift('Đầu tư mô phỏng: '+format(n));
+ update();
+ alert('Đã đăng ký gói đầu tư mô phỏng!');
+}
+
+function resetData(){
+ if(confirm('Bạn có chắc muốn xóa dữ liệu demo?')){
+ balance=0;
+ transactions=[];
+ update();
+ }
+}
+
+update();
+</script>
+</body>
+</html>
